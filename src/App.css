@@ -46,3 +46,40 @@
 .food {
   background: #ef4444;
 }
+
+.game-over {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.game-over h2,
+.game-over p {
+  margin: 0;
+}
+
+.game-over h2 {
+  color: #f87171;
+  font-size: 2rem;
+}
+
+.game-over p {
+  color: #e2e8f0;
+  font-size: 1.125rem;
+}
+
+.game-over button {
+  border: 0;
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  color: #0f172a;
+  background: #f8fafc;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.game-over button:hover {
+  background: #cbd5e1;
+}

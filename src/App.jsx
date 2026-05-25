@@ -7,15 +7,18 @@ import './App.css'
 
 function App() {
   const boardSize = 20
-
-  const [snake, setSnake] = useState([
+  const initialSnake = [
     { x: 10, y: 10 },
     { x: 9, y: 10 },
     { x: 8, y: 10 },
-  ])
-  const [direction, setDirection] = useState({ x: 1, y: 0 })
+  ]
+  const initialDirection = { x: 1, y: 0 }
+
+  const [snake, setSnake] = useState(initialSnake)
+  const [direction, setDirection] = useState(initialDirection)
   const [food, setFood] = useState({ x: 14, y: 10 })
   const [score, setScore] = useState(0)
+  const [gameOver, setGameOver] = useState(false)
 
   const generateFood = useCallback(
     (snakeSegments) => {
@@ -40,7 +43,19 @@ function App() {
     [boardSize],
   )
 
+  const restartGame = () => {
+    setSnake(initialSnake)
+    setDirection(initialDirection)
+    setScore(0)
+    setFood(generateFood(initialSnake))
+    setGameOver(false)
+  }
+
   useEffect(() => {
+    if (gameOver) {
+      return undefined
+    }
+
     const moveSnake = setInterval(() => {
       setSnake((currentSnake) => {
         const [head] = currentSnake
@@ -48,6 +63,21 @@ function App() {
           x: head.x + direction.x,
           y: head.y + direction.y,
         }
+        const hitWall =
+          newHead.x < 1 ||
+          newHead.x > boardSize ||
+          newHead.y < 1 ||
+          newHead.y > boardSize
+        const hitSelf = currentSnake.some(
+          (segment) => segment.x === newHead.x && segment.y === newHead.y,
+        )
+
+        if (hitWall || hitSelf) {
+          setGameOver(true)
+
+          return currentSnake
+        }
+
         const snakeWithNewHead = [newHead, ...currentSnake]
         const ateFood = newHead.x === food.x && newHead.y === food.y
 
@@ -63,7 +93,7 @@ function App() {
     }, 200)
 
     return () => clearInterval(moveSnake)
-  }, [direction, food, generateFood])
+  }, [boardSize, direction, food, gameOver, generateFood])
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -104,6 +134,15 @@ function App() {
           <Snake snake={snake} />
           <Food food={food} />
         </Board>
+        {gameOver && (
+          <div className="game-over">
+            <h2>Game Over</h2>
+            <p>Puntaje final: {score}</p>
+            <button type="button" onClick={restartGame}>
+              Jugar de nuevo
+            </button>
+          </div>
+        )}
       </section>
     </main>
   )
