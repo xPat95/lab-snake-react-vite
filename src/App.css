@@ -1,0 +1,22 @@
+.app {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+}
+
+.intro {
+  text-align: center;
+}
+
+.intro h1 {
+  margin: 0 0 1rem;
+  color: #f8fafc;
+  font-size: 3rem;
+}
+
+.intro p {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 1.125rem;
+}
