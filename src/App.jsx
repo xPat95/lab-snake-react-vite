@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useRef, useEffect, useState } from 'react'
 import Board from './components/Board'
 import Food from './components/Food'
 import Score from './components/Score'
@@ -19,6 +19,8 @@ function App() {
   const [food, setFood] = useState({ x: 14, y: 10 })
   const [score, setScore] = useState(0)
   const [gameOver, setGameOver] = useState(false)
+  const currentDirectionRef = useRef(initialDirection)
+  const directionChangedRef = useRef(false)
 
   const generateFood = useCallback(
     (snakeSegments) => {
@@ -46,6 +48,8 @@ function App() {
   const restartGame = () => {
     setSnake(initialSnake)
     setDirection(initialDirection)
+    currentDirectionRef.current = initialDirection
+    directionChangedRef.current = false
     setScore(0)
     setFood(generateFood(initialSnake))
     setGameOver(false)
@@ -90,6 +94,8 @@ function App() {
 
         return snakeWithNewHead.slice(0, currentSnake.length)
       })
+
+      directionChangedRef.current = false
     }, 200)
 
     return () => clearInterval(moveSnake)
@@ -111,13 +117,22 @@ function App() {
 
       event.preventDefault()
 
-      setDirection((currentDirection) => {
-        const isReverse =
-          currentDirection.x + nextDirection.x === 0 &&
-          currentDirection.y + nextDirection.y === 0
+      if (directionChangedRef.current) {
+        return
+      }
 
-        return isReverse ? currentDirection : nextDirection
-      })
+      const currentDirection = currentDirectionRef.current
+      const isReverse =
+        currentDirection.x + nextDirection.x === 0 &&
+        currentDirection.y + nextDirection.y === 0
+
+      if (isReverse) {
+        return
+      }
+
+      directionChangedRef.current = true
+      currentDirectionRef.current = nextDirection
+      setDirection(nextDirection)
     }
 
     window.addEventListener('keydown', handleKeyDown)
