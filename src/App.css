@@ -5,18 +5,44 @@
   padding: 2rem;
 }
 
-.intro {
-  text-align: center;
+.game {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
 }
 
-.intro h1 {
-  margin: 0 0 1rem;
+.game h1 {
+  margin: 0;
   color: #f8fafc;
   font-size: 3rem;
 }
 
-.intro p {
+.score {
   margin: 0;
   color: #cbd5e1;
-  font-size: 1.125rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.board {
+  width: min(80vw, 480px);
+  aspect-ratio: 1;
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  border: 3px solid #334155;
+  background: #1e293b;
+}
+
+.snake-segment,
+.food {
+  border-radius: 4px;
+}
+
+.snake-segment {
+  background: #22c55e;
+}
+
+.food {
+  background: #ef4444;
 }
