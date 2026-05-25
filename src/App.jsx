@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Board from './components/Board'
 import Food from './components/Food'
 import Score from './components/Score'
@@ -7,8 +7,6 @@ import './App.css'
 
 function App() {
   const boardSize = 20
-  const food = { x: 9, y: 4 }
-  const score = 0
 
   const [snake, setSnake] = useState([
     { x: 10, y: 10 },
@@ -16,6 +14,31 @@ function App() {
     { x: 8, y: 10 },
   ])
   const [direction, setDirection] = useState({ x: 1, y: 0 })
+  const [food, setFood] = useState({ x: 14, y: 10 })
+  const [score, setScore] = useState(0)
+
+  const generateFood = useCallback(
+    (snakeSegments) => {
+      const availablePositions = []
+
+      for (let y = 1; y <= boardSize; y += 1) {
+        for (let x = 1; x <= boardSize; x += 1) {
+          const isSnakePosition = snakeSegments.some(
+            (segment) => segment.x === x && segment.y === y,
+          )
+
+          if (!isSnakePosition) {
+            availablePositions.push({ x, y })
+          }
+        }
+      }
+
+      const randomIndex = Math.floor(Math.random() * availablePositions.length)
+
+      return availablePositions[randomIndex] ?? { x: 1, y: 1 }
+    },
+    [boardSize],
+  )
 
   useEffect(() => {
     const moveSnake = setInterval(() => {
@@ -25,13 +48,22 @@ function App() {
           x: head.x + direction.x,
           y: head.y + direction.y,
         }
+        const snakeWithNewHead = [newHead, ...currentSnake]
+        const ateFood = newHead.x === food.x && newHead.y === food.y
 
-        return [newHead, ...currentSnake].slice(0, currentSnake.length)
+        if (ateFood) {
+          setScore((currentScore) => currentScore + 1)
+          setFood(generateFood(snakeWithNewHead))
+
+          return snakeWithNewHead
+        }
+
+        return snakeWithNewHead.slice(0, currentSnake.length)
       })
     }, 200)
 
     return () => clearInterval(moveSnake)
-  }, [direction])
+  }, [direction, food, generateFood])
 
   useEffect(() => {
     const handleKeyDown = (event) => {
